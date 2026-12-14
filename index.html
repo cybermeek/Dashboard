@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tommy’s Biweekly Calendar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{height:100%;margin:0;padding:0;overflow:hidden;background:#12402f;font-family:Georgia,"Times New Roman",serif;color:#2b2b2b}
+#wrap{height:100%;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;padding:8px 10px}
+.hdr{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;color:#fff;padding:0 2px 6px}
+.hdr h1{margin:0;font-size:22px;font-weight:normal}
+.nav button{background:#7b1e2e;color:#fff;border:0;border-radius:8px;font-size:16px;font-family:inherit;padding:5px 12px;margin-left:6px}
+.clock{font-size:13px;text-align:right}.clock b{font-size:20px;font-weight:normal;margin-right:6px}
+.card{background:#fff;border-radius:12px;border-top:4px solid #7b1e2e;padding:5px 10px;margin-bottom:6px}
+.verse{text-align:center}.verse .tx{font-size:15px;font-style:italic;line-height:1.3}.verse .rf{font-size:12px;color:#7b1e2e}
+.wrow{display:-webkit-flex;display:flex;margin-bottom:6px}
+.wrow .card{-webkit-flex:1;flex:1;margin:0 3px 0 0}.wrow .card+.card{margin:0 0 0 3px}
+.wrow h2{margin:0 0 3px;font-size:12px;font-weight:normal;color:#7b1e2e;text-transform:uppercase;letter-spacing:1px}
+.wx{display:-webkit-flex;display:flex}
+.wd{-webkit-flex:1;flex:1;text-align:center;border-radius:8px;padding:1px;font-size:11px;line-height:1.25}
+.wd.today{background:#12402f;color:#fff}.wd .i{font-size:17px}
+.calbox{-webkit-flex:1;flex:1;min-height:0;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;background:#fff;border-radius:12px;border-top:4px solid #7b1e2e;padding:6px}
+.dn,.wk{display:-webkit-flex;display:flex}
+.dn div{-webkit-flex:1;flex:1;text-align:center;font-size:12px;color:#7b1e2e;letter-spacing:1px;padding-bottom:3px}
+.wk{-webkit-flex:1;flex:1;min-height:0}
+.cd{-webkit-flex:1;flex:1;min-width:0;margin:2px;border-radius:7px;padding:3px 4px;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;border:1px solid #ddd;overflow:hidden}
+.cd .d{font-size:13px;font-weight:bold}
+.cd .m{font-size:10px;color:#fff;border-radius:6px;padding:0 4px;margin:1px 0;display:inline-block;-webkit-align-self:flex-start;align-self:flex-start}
+.cd .ic{font-size:16px;line-height:1.15}
+.won{background:#f6e3e6}.woff{background:#e1efe7}
+.mon{background:#7b1e2e}.moff{background:#12402f}
+.cd.out{opacity:.45}
+.cd.today{border:3px solid #d9a441}
+.cd .d{font-size:15px}.cd .m{font-size:12px;padding:1px 6px;line-height:1.25}.gl{font-size:13px;margin-top:5px;line-height:1.25}.pay{background:#d9a441;color:#2b2b2b;border-radius:6px;font-size:12px;font-weight:bold;padding:1px 6px;display:inline-block;margin-top:5px;-webkit-align-self:flex-start;align-self:flex-start}
+.leg{color:#cfe3d8;font-size:11px;text-align:center;padding-top:4px}
+.clock{white-space:nowrap}
+#dow{font-size:28px;font-weight:bold;margin-right:10px;vertical-align:middle;display:inline}
+.clock .tm{display:inline-block;vertical-align:middle;text-align:left;line-height:1.15}
+.clock .tm b,.hdr .clock .tm b{display:block;margin:0;font-size:20px}
+.clock .tm span{display:block}
+#dow,#date,#time{display:inline;font-size:24px;line-height:1.1;margin:0;vertical-align:middle;font-weight:normal}
+#dow{font-weight:bold;margin-right:8px}
+#time{margin-left:8px}
+#time:before{content:"\00b7";margin-right:8px}
+#dow{font-weight:normal}
+.right{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+.right h1{margin-right:14px}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div class="hdr"><div class="clock"><b id="dow"></b><span id="date"></span><b id="time"></b></div><div class="nav"><button id="pv">&#9664;</button><button id="td">Today</button><button id="nx">&#9654;</button></div><h1 id="mt"></h1></div>
+  <div class="card verse"><div class="tx" id="vtx"></div><div class="rf" id="vrf"></div></div>
+  <div class="wrow"><div class="card"><h2>Willow Grove, PA <span id="wxn" style="text-transform:none;letter-spacing:0;color:#666"></span></h2><div class="wx" id="wx1"></div></div><div class="card"><h2>Exton, PA</h2><div class="wx" id="wx2"></div></div></div>
+  <div class="calbox"><div class="dn" id="dn"></div><div id="grid" style="display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-flex:1;flex:1;min-height:0"></div></div>
+  <div class="leg">Mom: burgundy = working (11:30 PM pickup), green = off &nbsp;|&nbsp; &#128181; Payday every other Friday</div>
+</div>
+<script>
+(function(){
+var DN=['MON','TUE','WED','THU','FRI','SAT','SUN'],DAY=86400000;
+var ANCHOR=Date.UTC(2026,11,14); // Week 1 of Mom's rotation starts this Monday
+var W1=[0,1,2,5,6],W2=[2,3,4],GYM=[0,1,3,4];
+var OFFD={'2026-12-24':1,'2026-12-25':1,'2027-01-01':1};
+// Exceptions: working from home Dec 18-31, 2026; days off Dec 24, Dec 25, Jan 1
+function wkState(ms,c){var d=new Date(ms),k=d.getUTCFullYear()+'-'+('0'+(d.getUTCMonth()+1)).slice(-2)+'-'+('0'+d.getUTCDate()).slice(-2);if(OFFD[k]){return 'off';}if(c>4){return 'none';}if(c===0||c===4){return 'home';}if(ms>=Date.UTC(2026,11,18)&&ms<=Date.UTC(2026,11,31)){return 'home';}return 'office';}
+var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var WXDATE='snapshot, Dec 11, 2026';
+var WX1=[['2026-12-11',48,36,20,'c'],['2026-12-12',47,34,0,'s'],['2026-12-13',54,34,0,'s'],['2026-12-14',63,51,85,'r'],['2026-12-15',62,40,15,'p'],['2026-12-16',42,28,0,'s']];
+var WX2=[['2026-12-11',48,35,25,'c'],['2026-12-12',47,34,0,'s'],['2026-12-13',52,34,0,'s'],['2026-12-14',62,51,75,'r'],['2026-12-15',60,38,15,'p'],['2026-12-16',41,28,0,'s']];
+var ICON={s:'\u2600\uFE0F',p:'\u26C5',c:'\u2601\uFE0F',r:'\uD83C\uDF27',n:'\u2744\uFE0F',t:'\u26C8\uFE0F'};
+var V=[['For this day is born to you a Saviour, who is Christ the Lord, in the city of David.','Luke 2:11'],['And the Word was made flesh, and dwelt among us.','John 1:14'],['Glory to God in the highest; and on earth peace to men of good will.','Luke 2:14'],['The Lord ruleth me: and I shall want nothing.','Psalm 22:1'],['Have confidence in the Lord with all thy heart, and lean not upon thy own prudence.','Proverbs 3:5'],['I can do all things in him who strengtheneth me.','Philippians 4:13'],['Come to me, all you that labour, and are burdened, and I will refresh you.','Matthew 11:28'],['This is the day which the Lord hath made: let us be glad and rejoice therein.','Psalm 117:24'],['And now there remain faith, hope, charity, these three: but the greatest of these is charity.','1 Corinthians 13:13'],['The Lord is my light and my salvation, whom shall I fear?','Psalm 26:1'],['Because no word shall be impossible with God.','Luke 1:37'],['Fear not, for I am with thee: turn not aside, for I am thy God.','Isaias 41:10'],['They shall call his name Emmanuel, which being interpreted is, God with us.','Matthew 1:23'],['God so loved the world, as to give his only begotten Son; that whosoever believeth in him, may not perish, but may have life everlasting.','John 3:16']];
+var viewStart;
+function pad(n){return n<10?'0'+n:''+n;}
+function has(a,v){for(var i=0;i<a.length;i++){if(a[i]===v){return true;}}return false;}
+function momOn(diff){var w=((Math.floor(diff/7)%2)+2)%2,d=((diff%7)+7)%7;return has(w===0?W1:W2,d);}
+function key(ms){var d=new Date(ms);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());}
+function wxRow(data,t0){
+  var h='';
+  for(var i=0;i<5;i++){
+    var ms=t0+i*DAY,k=key(ms),f=null,nm=i===0?'Today':DN[(new Date(ms).getUTCDay()+6)%7];
+    for(var j=0;j<data.length;j++){if(data[j][0]===k){f=data[j];}}
+    h+='<div class="wd'+(i===0?' today':'')+'"><div>'+nm+'</div>'+(f?'<div class="i">'+ICON[f[4]]+'</div><div>'+f[1]+'&deg;/'+f[2]+'&deg;</div>':'<div class="i">&ndash;</div>')+'</div>';
+  }
+  return h;
+}
+function render(){
+  var now=new Date(),t0=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+  if(viewStart===undefined){viewStart=ANCHOR+14*DAY*Math.floor((t0-ANCHOR)/(14*DAY));}
+  var hr=now.getHours();
+  document.getElementById('time').innerHTML=(hr%12||12)+':'+pad(now.getMinutes())+(hr>=12?' PM':' AM');
+  document.getElementById('dow').innerHTML=DAYS[now.getDay()];document.getElementById('date').innerHTML=MONTHS[now.getMonth()]+' '+now.getDate();
+  
+  var doy=Math.floor((t0-Date.UTC(now.getFullYear(),0,0))/DAY),v=V[doy%V.length];
+  document.getElementById('vtx').innerHTML='&ldquo;'+v[0]+'&rdquo; <span class="rf">&mdash; '+v[1]+' (Douay-Rheims)</span>';
+  document.getElementById('wx1').innerHTML=wxRow(WX1,t0);
+  document.getElementById('wx2').innerHTML=wxRow(WX2,t0);
+  document.getElementById('wxn').innerHTML=WXDATE;
+  var dn='';for(var i=0;i<7;i++){dn+='<div>'+DN[i]+'</div>';}
+  document.getElementById('dn').innerHTML=dn;
+  var st=viewStart,sd=new Date(st),ed=new Date(st+13*DAY);
+  document.getElementById('mt').innerHTML='&#127876; '+MONTHS[sd.getUTCMonth()].substr(0,3)+' '+sd.getUTCDate()+' &ndash; '+MONTHS[ed.getUTCMonth()].substr(0,3)+' '+ed.getUTCDate()+', '+ed.getUTCFullYear();
+  var g='';
+  for(var r=0;r<2;r++){g+='<div class="wk">';
+    for(var c=0;c<7;c++){
+      var ms=st+(r*7+c)*DAY,d=new Date(ms),diff=Math.round((ms-ANCHOR)/DAY),on=momOn(diff);
+      var cls='cd '+(on?'won':'woff')+(ms===t0?' today':'');
+      var h='<div class="d">'+MONTHS[d.getUTCMonth()].substr(0,3)+' '+d.getUTCDate()+'</div><div class="m '+(on?'mon':'moff')+'">'+(on?'Mom Working 3pm - 11:30pm':'Mom Off')+'</div>';
+      var ws=wkState(ms,c);if(ws==='off'){h+='<div class="gl">&#127876; Day Off</div>';}else if(ws!=='none'){h+='<div class="gl">'+(ws==='home'?'&#127968; Home':'&#128663; Office')+'</div>';}
+      if(has(GYM,c)&&ws!=='off'){var ev=(ws==='office')||momOn(diff-1);h+='<div class="gl">'+(ev?'&#127769; Evening Gym Session':'&#9728;&#65039; Morning Gym Session')+'</div>';}
+      if(((diff%14)+14)%14===4){h+='<div class="pay">&#128181; Payday</div>';}
+      g+='<div class="'+cls+'">'+h+'</div>';
+    }
+    g+='</div>';
+  }
+  document.getElementById('grid').innerHTML=g;
+}
+function shift(n){viewStart+=n*14*DAY;render();}
+document.getElementById('pv').onclick=function(){shift(-1);};
+document.getElementById('nx').onclick=function(){shift(1);};
+document.getElementById('td').onclick=function(){viewStart=undefined;render();};
+function kind(c){if(c<=1)return 's';if(c===2)return 'p';if(c===3||c===45||c===48)return 'c';if((c>=71&&c<=77)||c===85||c===86)return 'n';if(c>=95)return 't';if(c>=51)return 'r';return 'c';}
+function loadWx(lat,lon,cb){var x=new XMLHttpRequest();x.open('GET','https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&temperature_unit=fahrenheit&timezone=America%2FNew_York&forecast_days=7');x.onreadystatechange=function(){if(x.readyState!==4||x.status!==200){return;}try{var d=JSON.parse(x.responseText).daily,o=[];for(var i=0;i<d.time.length;i++){o.push([d.time[i],Math.round(d.temperature_2m_max[i]),Math.round(d.temperature_2m_min[i]),d.precipitation_probability_max[i]||0,kind(d.weather_code[i])]);}cb(o);}catch(e){}};x.send();}
+var NOW1=null,NOW2=null,NWS={};
+function getJ(u,ok,bad){var x=new XMLHttpRequest();x.open('GET',u);x.onreadystatechange=function(){if(x.readyState!==4){return;}if(x.status!==200){bad();return;}try{ok(JSON.parse(x.responseText));}catch(e){bad();}};x.send();}
+function nwsKind(t){t=(t||'').toLowerCase();if(t.indexOf('thunder')>-1){return 't';}if(/snow|flurr|sleet|ice|freezing/.test(t)){return 'n';}if(/rain|shower|drizzle/.test(t)){return 'r';}if(/partly|mostly sunny|mostly clear/.test(t)){return 'p';}if(/cloud|overcast|fog/.test(t)){return 'c';}return 's';}
+function nwsBuild(fp,hp){
+  var m={},i,p,d,s,t,po;
+  function slot(k){if(!m[k]){m[k]={hi:-999,lo:999,pop:0,tx:null,dx:null,dh:99};}return m[k];}
+  for(i=0;i<hp.length;i++){p=hp[i];d=p.startTime.substr(0,10);s=slot(d);t=p.temperature;
+    if(t>s.hi){s.hi=t;}if(t<s.lo){s.lo=t;}
+    po=p.probabilityOfPrecipitation&&p.probabilityOfPrecipitation.value;if(po>s.pop){s.pop=po;}
+    var hr=parseInt(p.startTime.substr(11,2),10);if(Math.abs(hr-13)<s.dh){s.dh=Math.abs(hr-13);s.dx=p.shortForecast;}}
+  for(i=0;i<fp.length;i++){p=fp[i];d=p.startTime.substr(0,10);s=slot(d);t=p.temperature;
+    if(p.isDaytime){if(t>s.hi){s.hi=t;}s.tx=p.shortForecast;}else{if(t<s.lo){s.lo=t;}}
+    po=p.probabilityOfPrecipitation&&p.probabilityOfPrecipitation.value;if(po>s.pop){s.pop=po;}}
+  var keys=[],out=[];for(var k in m){keys.push(k);}keys.sort();
+  for(i=0;i<keys.length;i++){s=m[keys[i]];if(s.hi>-999&&s.lo<999){out.push([keys[i],s.hi,s.lo,s.pop,nwsKind(s.tx||s.dx)]);}}
+  return out;
+}
+function nwsLoad(lat,lon,cb,bad){
+  var k=lat+','+lon;
+  function go(u){getJ(u.f,function(f){getJ(u.h,function(h){var hp=h.properties.periods;cb(nwsBuild(f.properties.periods,hp),hp[0].temperature);},bad);},bad);}
+  if(NWS[k]){go(NWS[k]);return;}
+  getJ('https://api.weather.gov/points/'+lat+','+lon,function(p){NWS[k]={f:p.properties.forecast,h:p.properties.forecastHourly};go(NWS[k]);},bad);
+}
+function stamp(src){var n=new Date(),h=n.getHours();WXDATE=src+', updated '+(h%12||12)+':'+pad(n.getMinutes())+(h>=12?' PM':' AM')+((NOW1!==null&&NOW2!==null)?' \u00b7 now '+NOW1+'\u00b0 / '+NOW2+'\u00b0':'');}
+function one(lat,lon,set,setNow){
+  nwsLoad(lat,lon,function(o,now){set(o);setNow(now);stamp('NWS');render();},function(){loadWx(lat,lon,function(o){set(o);setNow(null);stamp('Open-Meteo');render();});});
+}
+function refreshWx(){
+  one(40.1442,-75.1157,function(o){WX1=o;},function(n){NOW1=n;});
+  one(40.0293,-75.6213,function(o){WX2=o;},function(n){NOW2=n;});
+}
+render();refreshWx();
+setInterval(refreshWx,900000);setInterval(render,30000);
+})();
+</script>
+</body>
+</html>
