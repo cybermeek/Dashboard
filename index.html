@@ -35,11 +35,23 @@ html,body{height:100%;margin:0;padding:0;overflow:hidden;background:#12402f;font
 .cd.today{border:3px solid #d9a441}
 .cd .d{font-size:15px}.cd .m{font-size:12px;padding:1px 6px;line-height:1.25}.gl{font-size:13px;margin-top:5px;line-height:1.25}.pay{background:#d9a441;color:#2b2b2b;border-radius:6px;font-size:12px;font-weight:bold;padding:1px 6px;display:inline-block;margin-top:5px;-webkit-align-self:flex-start;align-self:flex-start}
 .leg{color:#cfe3d8;font-size:11px;text-align:center;padding-top:4px}
+.clock{white-space:nowrap}
+#dow{font-size:28px;font-weight:bold;margin-right:10px;vertical-align:middle;display:inline}
+.clock .tm{display:inline-block;vertical-align:middle;text-align:left;line-height:1.15}
+.clock .tm b,.hdr .clock .tm b{display:block;margin:0;font-size:20px}
+.clock .tm span{display:block}
+#dow,#date,#time{display:inline;font-size:24px;line-height:1.1;margin:0;vertical-align:middle;font-weight:normal}
+#dow{font-weight:bold;margin-right:8px}
+#time{margin-left:8px}
+#time:before{content:"\00b7";margin-right:8px}
+#dow{font-weight:normal}
+.right{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+.right h1{margin-right:14px}
 </style>
 </head>
 <body>
 <div id="wrap">
-  <div class="hdr"><h1 id="mt"></h1><div class="nav"><button id="pv">&#9664;</button><button id="td">Today</button><button id="nx">&#9654;</button></div><div class="clock"><b id="time"></b><span id="date"></span></div></div>
+  <div class="hdr"><div class="clock"><b id="dow"></b><span id="date"></span><b id="time"></b></div><div class="nav"><button id="pv">&#9664;</button><button id="td">Today</button><button id="nx">&#9654;</button></div><h1 id="mt"></h1></div>
   <div class="card verse"><div class="tx" id="vtx"></div><div class="rf" id="vrf"></div></div>
   <div class="wrow"><div class="card"><h2>Willow Grove, PA <span id="wxn" style="text-transform:none;letter-spacing:0;color:#666"></span></h2><div class="wx" id="wx1"></div></div><div class="card"><h2>Exton, PA</h2><div class="wx" id="wx2"></div></div></div>
   <div class="calbox"><div class="dn" id="dn"></div><div id="grid" style="display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-flex:1;flex:1;min-height:0"></div></div>
@@ -79,7 +91,7 @@ function render(){
   if(viewStart===undefined){viewStart=ANCHOR+14*DAY*Math.floor((t0-ANCHOR)/(14*DAY));}
   var hr=now.getHours();
   document.getElementById('time').innerHTML=(hr%12||12)+':'+pad(now.getMinutes())+(hr>=12?' PM':' AM');
-  document.getElementById('date').innerHTML=DAYS[now.getDay()]+', '+MONTHS[now.getMonth()]+' '+now.getDate();
+  document.getElementById('dow').innerHTML=DAYS[now.getDay()];document.getElementById('date').innerHTML=MONTHS[now.getMonth()]+' '+now.getDate();
   
   var doy=Math.floor((t0-Date.UTC(now.getFullYear(),0,0))/DAY),v=V[doy%V.length];
   document.getElementById('vtx').innerHTML='&ldquo;'+v[0]+'&rdquo; <span class="rf">&mdash; '+v[1]+' (Douay-Rheims)</span>';
