@@ -1,8 +1,8 @@
-name: Update calendar
+name: Update calendar and weather
 
 on:
   schedule:
-    - cron: '7 * * * *'
+    - cron: '7,37 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -72,10 +72,100 @@ jobs:
               json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M"), "events": events}, f, indent=1, ensure_ascii=False)
           print("Saved", len(events), "events")
           PY
-      - name: Save events.json
+      - name: Fetch weather
+        continue-on-error: true
+        run: |
+          python - <<'PY'
+          import json, re, time, datetime as dt, urllib.request
+          from zoneinfo import ZoneInfo
+
+          TZ = ZoneInfo("America/New_York")
+          LOCS = {"wg": (40.1442, -75.1157), "ex": (40.0293, -75.6213)}
+          HDR = {"User-Agent": "family-dashboard-github-pages", "Accept": "application/geo+json"}
+
+          def get(url):
+              last = None
+              for i in range(3):
+                  try:
+                      return json.load(urllib.request.urlopen(urllib.request.Request(url, headers=HDR), timeout=40))
+                  except Exception as e:
+                      last = e
+                      time.sleep(5)
+              raise last
+
+          def kind(t):
+              t = (t or "").lower()
+              if "thunder" in t: return "t"
+              if re.search(r"snow|flurr|sleet|ice|freezing", t): return "n"
+              if re.search(r"rain|shower|drizzle", t): return "r"
+              if re.search(r"partly|mostly sunny|mostly clear", t): return "p"
+              if re.search(r"cloud|overcast|fog", t): return "c"
+              return "s"
+
+          def nws(lat, lon):
+              pt = get(f"https://api.weather.gov/points/{lat},{lon}")["properties"]
+              fp = get(pt["forecast"])["properties"]["periods"]
+              hp = get(pt["forecastHourly"])["properties"]["periods"]
+              m = {}
+              def slot(k):
+                  return m.setdefault(k, {"hi": -999, "lo": 999, "pop": 0, "tx": None, "dx": None, "dh": 99, "hrs": [], "txt": []})
+              for p in hp:
+                  s = slot(p["startTime"][:10]); t = p["temperature"]
+                  s["hi"] = max(s["hi"], t); s["lo"] = min(s["lo"], t)
+                  po = (p.get("probabilityOfPrecipitation") or {}).get("value") or 0
+                  s["pop"] = max(s["pop"], po)
+                  hr = int(p["startTime"][11:13])
+                  if abs(hr - 13) < s["dh"]:
+                      s["dh"] = abs(hr - 13); s["dx"] = p["shortForecast"]
+                  s["hrs"].append([hr, t, po, kind(p["shortForecast"]), (p.get("windSpeed") or "") + " " + (p.get("windDirection") or "")])
+              for p in fp:
+                  s = slot(p["startTime"][:10]); t = p["temperature"]
+                  if p["isDaytime"]:
+                      s["hi"] = max(s["hi"], t); s["tx"] = p["shortForecast"]
+                  else:
+                      s["lo"] = min(s["lo"], t)
+                  po = (p.get("probabilityOfPrecipitation") or {}).get("value") or 0
+                  s["pop"] = max(s["pop"], po)
+                  s["txt"].append([p["name"], p["detailedForecast"]])
+              days = [[d, s["hi"], s["lo"], s["pop"], kind(s["tx"] or s["dx"])] for d, s in sorted(m.items()) if s["hi"] > -999 and s["lo"] < 999]
+              det = {d: {"hrs": s["hrs"], "txt": s["txt"]} for d, s in m.items()}
+              return {"src": "NWS", "now": hp[0]["temperature"], "days": days, "det": det}
+
+          def omkind(c):
+              if c <= 1: return "s"
+              if c == 2: return "p"
+              if c in (3, 45, 48): return "c"
+              if 71 <= c <= 77 or c in (85, 86): return "n"
+              if c >= 95: return "t"
+              if c >= 51: return "r"
+              return "c"
+
+          def om(lat, lon):
+              d = get(f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&temperature_unit=fahrenheit&timezone=America%2FNew_York&forecast_days=7")["daily"]
+              days = [[d["time"][i], round(d["temperature_2m_max"][i]), round(d["temperature_2m_min"][i]), d["precipitation_probability_max"][i] or 0, omkind(d["weather_code"][i])] for i in range(len(d["time"]))]
+              return {"src": "Open-Meteo", "now": None, "days": days, "det": {}}
+
+          out = {"updated": dt.datetime.now(TZ).strftime("%Y-%m-%dT%H:%M")}
+          for key, (lat, lon) in LOCS.items():
+              try:
+                  out[key] = nws(lat, lon)
+              except Exception as e:
+                  print("NWS failed for", key, e)
+                  try:
+                      out[key] = om(lat, lon)
+                  except Exception as e2:
+                      print("Open-Meteo failed for", key, e2)
+                      out[key] = None
+          if not (out["wg"] or out["ex"]):
+              raise SystemExit("No weather data retrieved")
+          with open("weather.json", "w", encoding="utf-8") as f:
+              json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+          print("Saved weather.json")
+          PY
+      - name: Save data files
         run: |
           git config user.name "calendar-bot"
           git config user.email "calendar-bot@users.noreply.github.com"
-          git add events.json
+          git add events.json weather.json
           git commit -m "Update calendar" || exit 0
           git push
