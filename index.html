@@ -47,6 +47,26 @@ html,body{height:100%;margin:0;padding:0;overflow:hidden;background:#12402f;font
 #dow{font-weight:normal}
 .right{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
 .right h1{margin-right:14px}
+.cd,.wd{cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,0)}
+.ev{font-size:11px;background:#fff;border:1px solid #d9a441;border-radius:5px;padding:0 4px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evm{font-size:10px;color:#666;margin-top:2px}
+#ov{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(10,30,22,.75);z-index:50;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+#ov.show{display:-webkit-flex;display:flex}
+#dc{background:#fff;border-radius:16px;border-top:8px solid #7b1e2e;width:94%;max-width:1000px;max-height:92%;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 18px}
+.dh{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center;margin-bottom:8px}
+.dh h2{margin:0;font-size:28px;font-weight:normal;color:#7b1e2e}
+.dh button{background:#7b1e2e;color:#fff;border:0;border-radius:10px;font-size:22px;padding:6px 16px}
+.dcols{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -8px}
+.dcol{-webkit-flex:1 1 300px;flex:1 1 300px;padding:0 8px;min-width:280px}
+.dcol h3{margin:8px 0 4px;font-size:14px;letter-spacing:1px;text-transform:uppercase;color:#12402f;border-bottom:2px solid #d9a441;padding-bottom:2px}
+.dr{font-size:17px;margin:6px 0;line-height:1.3}
+.pill{display:inline-block;color:#fff;border-radius:8px;padding:2px 10px}
+.big{font-size:40px;vertical-align:middle;margin-right:8px}
+.hi{font-size:22px;vertical-align:middle}
+.dtx{font-size:14px;line-height:1.35;margin:4px 0}
+.hrs{display:-webkit-flex;display:flex;margin:6px 0 10px}
+.hrs div{-webkit-flex:1;flex:1;text-align:center;font-size:12px;background:#f3efe8;border-radius:8px;margin:0 2px;padding:3px 0;line-height:1.3}
+.hrs span{display:block;font-size:20px}
 </style>
 </head>
 <body>
@@ -55,8 +75,9 @@ html,body{height:100%;margin:0;padding:0;overflow:hidden;background:#12402f;font
   <div class="card verse"><div class="tx" id="vtx"></div><div class="rf" id="vrf"></div></div>
   <div class="wrow"><div class="card"><h2>Willow Grove, PA <span id="wxn" style="text-transform:none;letter-spacing:0;color:#666"></span></h2><div class="wx" id="wx1"></div></div><div class="card"><h2>Exton, PA</h2><div class="wx" id="wx2"></div></div></div>
   <div class="calbox"><div class="dn" id="dn"></div><div id="grid" style="display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-flex:1;flex:1;min-height:0"></div></div>
-  <div class="leg">Mom: burgundy = working (11:30 PM pickup), green = off &nbsp;|&nbsp; &#128181; Payday every other Friday</div>
+  <div class="leg">Mom: burgundy = working (11:30 PM pickup), green = off &nbsp;|&nbsp; &#128181; Payday every other Friday &nbsp;|&nbsp; &#128197; Google Calendar event &nbsp;|&nbsp; Tap any day for details</div>
 </div>
+<div id="ov"><div id="dc"></div></div>
 <script>
 (function(){
 var DN=['MON','TUE','WED','THU','FRI','SAT','SUN'],DAY=86400000;
@@ -82,7 +103,7 @@ function wxRow(data,t0){
   for(var i=0;i<5;i++){
     var ms=t0+i*DAY,k=key(ms),f=null,nm=i===0?'Today':DN[(new Date(ms).getUTCDay()+6)%7];
     for(var j=0;j<data.length;j++){if(data[j][0]===k){f=data[j];}}
-    h+='<div class="wd'+(i===0?' today':'')+'"><div>'+nm+'</div>'+(f?'<div class="i">'+ICON[f[4]]+'</div><div>'+f[1]+'&deg;/'+f[2]+'&deg;</div>':'<div class="i">&ndash;</div>')+'</div>';
+    h+='<div class="wd'+(i===0?' today':'')+'" data-d="'+k+'"><div>'+nm+'</div>'+(f?'<div class="i">'+ICON[f[4]]+'</div><div>'+f[1]+'&deg;/'+f[2]+'&deg;</div>':'<div class="i">&ndash;</div>')+'</div>';
   }
   return h;
 }
@@ -111,7 +132,7 @@ function render(){
       var ws=wkState(ms,c);if(ws==='off'){h+='<div class="gl">&#127876; Day Off</div>';}else if(ws!=='none'){h+='<div class="gl">'+(ws==='home'?'&#127968; Home':'&#128663; Office')+'</div>';}
       if(has(GYM,c)&&ws!=='off'){var ev=(ws==='office')||momOn(diff-1);h+='<div class="gl">'+(ev?'&#127769; Evening Gym Session':'&#9728;&#65039; Morning Gym Session')+'</div>';}
       if(((diff%14)+14)%14===4){h+='<div class="pay">&#128181; Payday</div>';}
-      g+='<div class="'+cls+'">'+h+'</div>';
+      h+=evHtml(key(ms));g+='<div class="'+cls+'" data-d="'+key(ms)+'">'+h+'</div>';
     }
     g+='</div>';
   }
@@ -138,8 +159,12 @@ function nwsBuild(fp,hp){
     po=p.probabilityOfPrecipitation&&p.probabilityOfPrecipitation.value;if(po>s.pop){s.pop=po;}}
   var keys=[],out=[];for(var k in m){keys.push(k);}keys.sort();
   for(i=0;i<keys.length;i++){s=m[keys[i]];if(s.hi>-999&&s.lo<999){out.push([keys[i],s.hi,s.lo,s.pop,nwsKind(s.tx||s.dx)]);}}
-  return out;
+  out.det=nwsDet(fp,hp);return out;
 }
+function nwsDet(fp,hp){var m={},i,p;function sl(k){if(!m[k]){m[k]={hrs:[],txt:[]};}return m[k];}
+  for(i=0;i<hp.length;i++){p=hp[i];var po=p.probabilityOfPrecipitation&&p.probabilityOfPrecipitation.value;sl(p.startTime.substr(0,10)).hrs.push([parseInt(p.startTime.substr(11,2),10),p.temperature,po||0,nwsKind(p.shortForecast),(p.windSpeed||'')+' '+(p.windDirection||'')]);}
+  for(i=0;i<fp.length;i++){p=fp[i];sl(p.startTime.substr(0,10)).txt.push([p.name,p.detailedForecast]);}
+  return m;}
 function nwsLoad(lat,lon,cb,bad){
   var k=lat+','+lon;
   function go(u){getJ(u.f,function(f){getJ(u.h,function(h){var hp=h.properties.periods;cb(nwsBuild(f.properties.periods,hp),hp[0].temperature);},bad);},bad);}
@@ -154,7 +179,62 @@ function refreshWx(){
   one(40.1442,-75.1157,function(o){WX1=o;},function(n){NOW1=n;});
   one(40.0293,-75.6213,function(o){WX2=o;},function(n){NOW2=n;});
 }
-render();refreshWx();
+// Google Calendar snapshot (swim, bill/due and study reminders are left out)
+var EVDATE='Dec 16, 2026';
+var EVENTS=[
+{d:'2026-12-18',t:'5:00 PM',e:'6:00 PM',n:'Mall w/ Snuggie'},
+{d:'2026-12-20',t:'1:00 PM',e:'2:00 PM',n:'Queeny Grooming Appointment'},
+{d:'2026-12-20',t:'2:00 PM',e:'3:00 PM',n:'Call with the Girls!'},
+{d:'2026-12-26',t:'1:15 PM',e:'2:15 PM',n:'Meet Oluchi at Trenton NJ Transit'}
+];
+var EXCL=/\b(swim|bills?|study)\b|\bdue\b/i;
+var HOL={'2026-12-24':'Christmas Eve','2026-12-25':'Christmas Day','2027-01-01':'New Year\u2019s Day'};
+var idle=null;
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function evFor(k){var o=[];for(var i=0;i<EVENTS.length;i++){if(EVENTS[i].d===k&&!EXCL.test(EVENTS[i].n)){o.push(EVENTS[i]);}}return o;}
+function shortT(t){return t==='All day'?'':t.replace(':00','').replace(' ','').toLowerCase();}
+function evHtml(k){var a=evFor(k),h='';for(var i=0;i<a.length&&i<2;i++){h+='<div class="ev">&#128197; '+shortT(a[i].t)+' '+esc(a[i].n)+'</div>';}if(a.length>2){h+='<div class="evm">+'+(a.length-2)+' more</div>';}return h;}
+function hrL(h){return (h%12||12)+(h>=12?'p':'a');}
+function wxDet(city,data,k){
+  var f=null,j,h='<h3>'+city+'</h3>';
+  for(j=0;j<data.length;j++){if(data[j][0]===k){f=data[j];}}
+  if(!f){return h+'<div class="dtx">No forecast available for this date yet. Forecasts cover about a week ahead.</div>';}
+  h+='<div class="dr"><span class="big">'+ICON[f[4]]+'</span><span class="hi">High '+f[1]+'&deg; / Low '+f[2]+'&deg; &middot; '+f[3]+'% rain</span></div>';
+  var det=data.det&&data.det[k];
+  if(det){
+    var s='',w='';
+    for(j=0;j<det.txt.length;j++){h+='<div class="dtx"><b>'+esc(det.txt[j][0])+':</b> '+esc(det.txt[j][1])+'</div>';}
+    for(j=0;j<det.hrs.length;j++){var q=det.hrs[j];if(q[0]%3===0&&q[0]>=6&&q[0]<=21){s+='<div>'+hrL(q[0])+'<span>'+ICON[q[3]]+'</span>'+q[1]+'&deg;<br>'+q[2]+'%</div>';}if(q[0]===12){w=q[4];}}
+    if(w){h+='<div class="dtx">Midday wind: '+esc(w)+'</div>';}
+    if(s){h+='<div class="hrs">'+s+'</div>';}
+  }else{h+='<div class="dtx">Hourly detail is unavailable right now.</div>';}
+  return h;
+}
+function closeDay(){document.getElementById('ov').className='';clearTimeout(idle);}
+function showDay(k){
+  var p=k.split('-'),ms=Date.UTC(+p[0],+p[1]-1,+p[2]),d=new Date(ms),c=(d.getUTCDay()+6)%7,diff=Math.round((ms-ANCHOR)/DAY),on=momOn(diff),ws=wkState(ms,c),wl,i;
+  var h='<div class="dh"><h2>'+DAYS[d.getUTCDay()]+', '+MONTHS[d.getUTCMonth()]+' '+d.getUTCDate()+'</h2><button id="cl">&#10005;</button></div><div class="dcols"><div class="dcol"><h3>My Day</h3>';
+  h+='<div class="dr"><span class="pill '+(on?'mon':'moff')+'">'+(on?'Mom Working 3pm - 11:30pm':'Mom Off')+'</span>'+(on?' &nbsp;Pickup 11:30 PM':'')+'</div>';
+  if(ws==='off'){wl='&#127876; Day Off'+(HOL[k]?' &mdash; '+HOL[k]:'');}else if(ws==='none'){wl='Weekend';}else{wl=(ws==='home')?'&#127968; Work from Home':'&#128663; In the Office';}
+  h+='<div class="dr">'+wl+'</div>';
+  if(has(GYM,c)&&ws!=='off'){var ev2=(ws==='office')||momOn(diff-1);h+='<div class="dr">'+(ev2?'&#127769; Evening Gym Session':'&#9728;&#65039; Morning Gym Session')+'</div>';}
+  if(((diff%14)+14)%14===4){h+='<div class="dr">&#128181; Payday</div>';}
+  h+='<h3>Events &amp; Appointments</h3>';
+  var a=evFor(k);
+  if(!a.length){h+='<div class="dr">Nothing scheduled.</div>';}
+  for(i=0;i<a.length;i++){h+='<div class="dr">&#128197; <b>'+(a[i].t==='All day'?'All day':a[i].t+(a[i].e?' &ndash; '+a[i].e:''))+'</b><br>'+esc(a[i].n)+'</div>';}
+  h+='<div class="dtx" style="color:#777">Calendar synced '+EVDATE+'</div></div>';
+  h+='<div class="dcol">'+wxDet('Willow Grove, PA',WX1,k)+wxDet('Exton, PA',WX2,k)+'</div></div>';
+  document.getElementById('dc').innerHTML=h;
+  document.getElementById('cl').onclick=closeDay;
+  document.getElementById('ov').className='show';
+  clearTimeout(idle);idle=setTimeout(closeDay,120000);
+}
+function dayAt(e){var n=e.target;while(n&&n!==document){if(n.getAttribute&&n.getAttribute('data-d')){return n.getAttribute('data-d');}n=n.parentNode;}return null;}
+document.getElementById('wrap').onclick=function(e){var k=dayAt(e);if(k){showDay(k);}};
+document.getElementById('ov').onclick=function(e){if(e.target===this){closeDay();}};
+function loadEv(){var x=new XMLHttpRequest();x.open('GET','events.json?'+new Date().getTime());x.onreadystatechange=function(){if(x.readyState!==4||x.status!==200){return;}try{var j=JSON.parse(x.responseText),u=j.updated||'';if(j.events){EVENTS=j.events;if(u.length>=16){var hh=parseInt(u.substr(11,2),10);EVDATE=MONTHS[parseInt(u.substr(5,2),10)-1].substr(0,3)+' '+parseInt(u.substr(8,2),10)+', '+(hh%12||12)+':'+u.substr(14,2)+(hh>=12?' PM':' AM');}render();}}catch(e){}};x.send();}
+render();refreshWx();loadEv();setInterval(loadEv,900000);
 setInterval(refreshWx,900000);setInterval(render,30000);
 })();
 </script>
