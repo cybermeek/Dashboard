@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T09:20",
+ "updated": "2026-12-18T14:13",
  "events": [
   {
    "d": "2026-12-11",
@@ -26,10 +26,22 @@
    "n": "Call with the Girls!"
   },
   {
+   "d": "2026-12-25",
+   "t": "11:25 AM",
+   "e": "2:25 PM",
+   "n": "Doomsday"
+  },
+  {
    "d": "2026-12-26",
    "t": "1:15 PM",
    "e": "2:15 PM",
    "n": "Meet Oluchi at Trenton NJ Transit"
+  },
+  {
+   "d": "2026-12-27",
+   "t": "1:00 PM",
+   "e": "4:00 PM",
+   "n": "Doreen’s Brunch"
   }
  ]
 }
