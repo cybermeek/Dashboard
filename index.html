@@ -234,8 +234,9 @@ function dayAt(e){var n=e.target;while(n&&n!==document){if(n.getAttribute&&n.get
 document.getElementById('wrap').onclick=function(e){var k=dayAt(e);if(k){showDay(k);}};
 document.getElementById('ov').onclick=function(e){if(e.target===this){closeDay();}};
 function loadEv(){var x=new XMLHttpRequest();x.open('GET','events.json?'+new Date().getTime());x.onreadystatechange=function(){if(x.readyState!==4||x.status!==200){return;}try{var j=JSON.parse(x.responseText),u=j.updated||'';if(j.events){EVENTS=j.events;if(u.length>=16){var hh=parseInt(u.substr(11,2),10);EVDATE=MONTHS[parseInt(u.substr(5,2),10)-1].substr(0,3)+' '+parseInt(u.substr(8,2),10)+', '+(hh%12||12)+':'+u.substr(14,2)+(hh>=12?' PM':' AM');}render();}}catch(e){}};x.send();}
-render();refreshWx();loadEv();setInterval(loadEv,900000);
-setInterval(refreshWx,900000);setInterval(render,30000);
+function loadWeather(){var x=new XMLHttpRequest();x.open('GET','weather.json?'+new Date().getTime());x.onreadystatechange=function(){if(x.readyState!==4){return;}var ok=false;if(x.status===200){try{var j=JSON.parse(x.responseText);if(j.wg&&j.ex){WX1=j.wg.days;WX1.det=j.wg.det;WX2=j.ex.days;WX2.det=j.ex.det;NOW1=j.wg.now;NOW2=j.ex.now;var u=j.updated,hh=parseInt(u.substr(11,2),10);WXDATE=(j.wg.src||'NWS')+', updated '+(hh%12||12)+':'+u.substr(14,2)+(hh>=12?' PM':' AM')+((NOW1!==null&&NOW2!==null)?' \u00b7 now '+NOW1+'\u00b0 / '+NOW2+'\u00b0':'');ok=true;render();}}catch(e){}}if(!ok){refreshWx();}};x.send();}
+render();loadWeather();loadEv();setInterval(loadEv,900000);
+setInterval(loadWeather,900000);setInterval(render,30000);
 })();
 </script>
 </body>
