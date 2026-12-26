@@ -1,12 +1,6 @@
 {
- "updated": "2026-12-25T20:03",
+ "updated": "2026-12-26T02:12",
  "events": [
-  {
-   "d": "2026-12-18",
-   "t": "5:00 PM",
-   "e": "6:00 PM",
-   "n": "Mall w/ Snuggie"
-  },
   {
    "d": "2026-12-20",
    "t": "1:00 PM",
@@ -30,6 +24,12 @@
    "t": "1:15 PM",
    "e": "2:15 PM",
    "n": "Meet Oluchi at Trenton NJ Transit"
+  },
+  {
+   "d": "2026-12-26",
+   "t": "10:18 PM",
+   "e": "10:51 PM",
+   "n": "Amtrak from Trenton, NJ to Philadelphia, PA"
   },
   {
    "d": "2026-12-27",
